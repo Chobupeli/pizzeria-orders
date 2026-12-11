@@ -12,3 +12,6 @@ module.exports = {
     idle: 10000
   }
 };
+
+/*docker compose up -d
+docker compose down*/
