@@ -1,6 +1,8 @@
 const db = require("../models");
 const MenuItem = db.menuItems;
 const Op = db.Sequelize.Op;
+const { QueryTypes } = require("sequelize");
+const MenuCategory = db.menuCategories;
 
 exports.create = (req, res) => {
   if (!req.body.name) {
@@ -107,4 +109,58 @@ exports.deleteAll = (req, res) => {
         message: err.message || "Some error occurred while removing all menu items."
       })
     );
+};
+
+// Получить название категории для позиции меню по id позиции
+exports.getCategoryName = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize
+    .query(
+      "SELECT mc.name FROM menucategories mc LEFT JOIN menuitems mi ON mc.id = mi.category_id WHERE mi.id = :id",
+      {
+        replacements: { id: id },
+        type: QueryTypes.SELECT
+      }
+    )
+    .then((result) => {
+      if (!result || result.length === 0) {
+        res.status(404).send({ message: `Cannot find MenuItem or category for id=${id}.` });
+        return;
+      }
+      res.send({ name: result[0].name ? result[0].name : "NO_NAME_ERROR" });
+    })
+    .catch((err) => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting category name."
+      });
+    });
+};
+
+// Получить всю запись категории с маппингом на модель MenuCategory
+exports.getCategory = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize
+    .query(
+      "SELECT mc.* FROM menucategories mc LEFT JOIN menuitems mi ON mc.id = mi.category_id WHERE mi.id = :id",
+      {
+        model: MenuCategory,
+        mapToModel: true,
+        replacements: { id: id },
+        type: QueryTypes.SELECT
+      }
+    )
+    .then((result) => {
+      if (!result || result.length === 0) {
+        res.status(404).send({ message: `Cannot find category for menuItem id=${id}.` });
+        return;
+      }
+      res.send(result[0]);
+    })
+    .catch((err) => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting category."
+      });
+    });
 };

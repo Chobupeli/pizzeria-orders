@@ -8,6 +8,8 @@ module.exports = (app) => {
   router.put("/:id", menuItems.update);
   router.delete("/:id", menuItems.delete);
   router.delete("/", menuItems.deleteAll);
+  router.get("/:id/categoryname", menuItems.getCategoryName);
+  router.get("/:id/category", menuItems.getCategory);
 
   app.use("/api/menu-items", router);
 };
