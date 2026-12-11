@@ -1,0 +1,13 @@
+module.exports = (app) => {
+  const menuCategories = require("../controllers/menu-category.controller.js");
+  const router = require("express").Router();
+
+  router.post("/", menuCategories.create);
+  router.get("/", menuCategories.findAll);
+  router.get("/:id", menuCategories.findOne);
+  router.put("/:id", menuCategories.update);
+  router.delete("/:id", menuCategories.delete);
+  router.delete("/", menuCategories.deleteAll);
+
+  app.use("/api/menu-categories", router);
+};
