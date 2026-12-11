@@ -1,6 +1,7 @@
 const db = require("../models");
 const Courier = db.couriers;
 const Op = db.Sequelize.Op;
+const { QueryTypes } = require("sequelize");
 
 exports.create = (req, res) => {
   if (!req.body.fullName || !req.body.phone) {
@@ -104,6 +105,27 @@ exports.deleteAll = (req, res) => {
     .catch((err) =>
       res.status(500).send({
         message: err.message || "Some error occurred while removing all couriers."
+      })
+    );
+};
+
+exports.findByVehicleRaw = (req, res) => {
+  const vehicleType = req.params.vehicleType;
+
+  db.sequelize
+    .query(
+      "SELECT c.* FROM couriers c WHERE c.vehicle_type ILIKE :vehicleType ORDER BY c.id",
+      {
+        replacements: { vehicleType },
+        model: Courier,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    )
+    .then((data) => res.send(data))
+    .catch((err) =>
+      res.status(500).send({
+        message: err.message || "Error retrieving couriers by vehicle type."
       })
     );
 };

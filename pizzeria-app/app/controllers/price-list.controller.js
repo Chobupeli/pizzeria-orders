@@ -1,6 +1,7 @@
 const db = require("../models");
 const PriceList = db.priceLists;
 const Op = db.Sequelize.Op;
+const { QueryTypes } = require("sequelize");
 
 exports.create = (req, res) => {
   if (!req.body.title || req.body.price === undefined) {
@@ -104,6 +105,27 @@ exports.deleteAll = (req, res) => {
     .catch((err) =>
       res.status(500).send({
         message: err.message || "Some error occurred while removing all price lists."
+      })
+    );
+};
+
+exports.findUpToPriceRaw = (req, res) => {
+  const maxPrice = Number(req.params.maxPrice);
+
+  db.sequelize
+    .query(
+      "SELECT p.* FROM pricelists p WHERE p.price <= :maxPrice ORDER BY p.price ASC",
+      {
+        replacements: { maxPrice },
+        model: PriceList,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    )
+    .then((data) => res.send(data))
+    .catch((err) =>
+      res.status(500).send({
+        message: err.message || "Error retrieving price list items."
       })
     );
 };

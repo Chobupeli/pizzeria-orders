@@ -4,6 +4,7 @@ module.exports = (app) => {
 
   router.post("/", menuItems.create);
   router.get("/", menuItems.findAll);
+  router.get("/by-category/:categoryId", menuItems.findByCategoryRaw);
   router.get("/:id", menuItems.findOne);
   router.put("/:id", menuItems.update);
   router.delete("/:id", menuItems.delete);

@@ -164,3 +164,45 @@ exports.getCategory = (req, res) => {
       });
     });
 };
+
+exports.findByCategoryRaw = (req, res) => {
+  const categoryId = Number(req.params.categoryId);
+
+  db.sequelize
+    .query(
+      "SELECT mi.* FROM menuitems mi WHERE mi.category_id = :categoryId ORDER BY mi.id",
+      {
+        replacements: { categoryId },
+        model: MenuItem,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    )
+    .then((data) => res.send(data))
+    .catch((err) =>
+      res.status(500).send({
+        message: err.message || "Error retrieving menu items by category."
+      })
+    );
+};
+
+exports.searchByNameRaw = (req, res) => {
+  const q = req.query.q || "";
+
+  db.sequelize
+    .query(
+      "SELECT mc.* FROM menucategories mc WHERE mc.name ILIKE :pattern ORDER BY mc.id",
+      {
+        replacements: { pattern: `%${q}%` },
+        model: MenuCategory,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    )
+    .then((data) => res.send(data))
+    .catch((err) =>
+      res.status(500).send({
+        message: err.message || "Error searching menu categories."
+      })
+    );
+};

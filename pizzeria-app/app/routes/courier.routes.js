@@ -4,6 +4,7 @@ module.exports = (app) => {
 
   router.post("/", couriers.create);
   router.get("/", couriers.findAll);
+  router.get("/by-vehicle/:vehicleType", couriers.findByVehicleRaw);
   router.get("/:id", couriers.findOne);
   router.put("/:id", couriers.update);
   router.delete("/:id", couriers.delete);

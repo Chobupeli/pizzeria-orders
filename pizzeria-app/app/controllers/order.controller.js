@@ -1,6 +1,7 @@
 const db = require("../models");
 const Order = db.orders;
 const Op = db.Sequelize.Op;
+const { QueryTypes } = require("sequelize");
 
 exports.create = (req, res) => {
   if (!req.body.orderNumber) {
@@ -106,6 +107,49 @@ exports.deleteAll = (req, res) => {
     .catch((err) =>
       res.status(500).send({
         message: err.message || "Some error occurred while removing all orders."
+      })
+    );
+};
+
+exports.findByClientRaw = (req, res) => {
+  const clientId = Number(req.params.clientId);
+
+  db.sequelize
+    .query(
+      "SELECT o.* FROM orders o WHERE o.client_id = :clientId ORDER BY o.id DESC",
+      {
+        replacements: { clientId },
+        model: Order,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    )
+    .then((data) => res.send(data))
+    .catch((err) =>
+      res.status(500).send({
+        message: err.message || "Error retrieving orders by client."
+      })
+    );
+};
+
+exports.findByStatusAndAmountRaw = (req, res) => {
+  const status = req.query.status || "new";
+  const minAmount = Number(req.query.minAmount || 0);
+
+  db.sequelize
+    .query(
+      "SELECT o.* FROM orders o WHERE o.status = :status AND o.total_amount >= :minAmount ORDER BY o.id",
+      {
+        replacements: { status, minAmount },
+        model: Order,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    )
+    .then((data) => res.send(data))
+    .catch((err) =>
+      res.status(500).send({
+        message: err.message || "Error filtering orders."
       })
     );
 };

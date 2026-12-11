@@ -4,6 +4,7 @@ module.exports = (app) => {
 
   router.post("/", priceLists.create);
   router.get("/", priceLists.findAll);
+  router.get("/max-price/:maxPrice", priceLists.findUpToPriceRaw);
   router.get("/:id", priceLists.findOne);
   router.put("/:id", priceLists.update);
   router.delete("/:id", priceLists.delete);
