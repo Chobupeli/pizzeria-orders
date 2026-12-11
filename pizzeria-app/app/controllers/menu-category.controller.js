@@ -1,6 +1,7 @@
 const db = require("../models");
 const MenuCategory = db.menuCategories;
 const Op = db.Sequelize.Op;
+const { QueryTypes } = require("sequelize");
 
 exports.create = (req, res) => {
   if (!req.body.name) {
@@ -104,6 +105,27 @@ exports.deleteAll = (req, res) => {
     .catch((err) =>
       res.status(500).send({
         message: err.message || "Some error occurred while removing all menu categories."
+      })
+    );
+};
+
+exports.searchByNameRaw = (req, res) => {
+  const q = req.query.q || "";
+
+  db.sequelize
+    .query(
+      "SELECT mc.* FROM menucategories mc WHERE mc.name ILIKE :pattern ORDER BY mc.id",
+      {
+        replacements: { pattern: `%${q}%` },
+        model: MenuCategory,
+        mapToModel: true,
+        type: QueryTypes.SELECT
+      }
+    )
+    .then((data) => res.send(data))
+    .catch((err) =>
+      res.status(500).send({
+        message: err.message || "Error searching menu categories."
       })
     );
 };
