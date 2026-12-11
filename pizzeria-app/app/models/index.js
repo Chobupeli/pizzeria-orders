@@ -24,16 +24,6 @@ db.clients = require("./client.model.js")(sequelize, Sequelize);
 db.couriers = require("./courier.model.js")(sequelize, Sequelize);
 db.orders = require("./order.model.js")(sequelize, Sequelize);
 
-db.menuCategories.hasMany(db.menuItems, { foreignKey: "categoryId" });
-db.menuItems.belongsTo(db.menuCategories, { foreignKey: "categoryId" });
-
-db.menuItems.hasMany(db.priceLists, { foreignKey: "menuItemId" });
-db.priceLists.belongsTo(db.menuItems, { foreignKey: "menuItemId" });
-
-db.clients.hasMany(db.orders, { foreignKey: "clientId" });
-db.orders.belongsTo(db.clients, { foreignKey: "clientId" });
-
-db.couriers.hasMany(db.orders, { foreignKey: "courierId" });
-db.orders.belongsTo(db.couriers, { foreignKey: "courierId" });
+require("./references.model.js")(db);
 
 module.exports = db;
