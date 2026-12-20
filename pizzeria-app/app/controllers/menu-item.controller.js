@@ -137,6 +137,31 @@ exports.getCategoryName = (req, res) => {
     });
 };
 
+// Постраничная выгрузка позиций меню
+exports.findAllPaged = async (req, res) => {
+  const page = parseInt(req.query.page) || 1;
+  const size = parseInt(req.query.size) || 10;
+  const offset = (page - 1) * size;
+
+  try {
+    const { count, rows } = await MenuItem.findAndCountAll({
+      limit: size,
+      offset: offset,
+      order: [["id", "ASC"]]
+    });
+
+    res.json({
+      totalPages: Math.ceil(count / size),
+      totalItems: count,
+      currentPage: page,
+      items: rows
+    });
+  } catch (error) {
+    console.error("Error fetching items:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 // Получить всю запись категории с маппингом на модель MenuCategory
 exports.getCategory = (req, res) => {
   const id = req.params.id;
