@@ -60,4 +60,5 @@ app.listen(PORT, () => {
   console.log(`Server is running on port ${PORT}.`);
 });
 
-require("./app/routes/client.routes")(app);
+
+
